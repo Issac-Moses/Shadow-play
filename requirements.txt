@@ -1,0 +1,9 @@
+keyboard
+numpy
+opencv-python
+psutil
+pyautogui
+PyQt5
+sounddevice
+soundfile
+mss

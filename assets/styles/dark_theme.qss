@@ -1,0 +1,43 @@
+QWidget {
+    background-color: #2d2d2d;
+    color: #e0e0e0;
+    font-family: 'Segoe UI', Arial;
+    font-size: 14px;
+}
+
+QPushButton {
+    background-color: #3a3a3a;
+    border: 1px solid #4a4a4a;
+    border-radius: 4px;
+    padding: 8px 16px;
+    min-width: 100px;
+}
+
+QPushButton:hover {
+    background-color: #4a4a4a;
+}
+
+QPushButton:pressed {
+    background-color: #2a2a2a;
+}
+
+QStatusBar {
+    border-top: 1px solid #3a3a3a;
+}
+
+QLabel#title {
+    font-size: 24px;
+    font-weight: bold;
+    color: #ffffff;
+}
+
+QProgressBar {
+    border: 1px solid #3a3a3a;
+    border-radius: 3px;
+    text-align: center;
+}
+
+QProgressBar::chunk {
+    background-color: #4CAF50;
+    width: 10px;
+}
