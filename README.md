@@ -56,19 +56,19 @@ It allows you to record your screen, capture audio, and take instant screenshots
 - Run in headless mode
   ```bash
   python headless_runner.py
----
+
 ## Hotkeys (default)
 - Ctrl + Shift + R → Start/Stop Recording
 - Ctrl + Shift + S → Take Screenshot
 - Ctrl + Shift + Q → Quit
 -- (Soon configurable from settings ⚙️)
----
+
 ## 📦 Build into EXE
 - You can bundle the project into a standalone .exe using PyInstaller:
   ```bash
   pyinstaller --noconsole --onefile --icon=assets/logo.ico run_gui.py
 - The output .exe will be located in the dist/ folder.
----
+
 ## 📸 Screenshots
 
 
