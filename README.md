@@ -1,100 +1,112 @@
-# 🎥 Shadow Recorder (NVIDIA ShadowPlay Alternative)
+# SHADOW — Recorder
 
-![License](https://img.shields.io/github/license/Issac-Moses/Shadow-play)
-![Python](https://img.shields.io/badge/Python-3.11%2B-blue)
-![Platform](https://img.shields.io/badge/Platform-Windows-lightgrey)
-![Status](https://img.shields.io/badge/Status-Active-brightgreen)
+A desktop capture tool with an **instant replay buffer**: it is always recording, and
+when something worth keeping happens you hit one button and the last N seconds are
+saved — no restart, no lost moment.
 
-A lightweight **screen recording tool** built in Python, inspired by **NVIDIA ShadowPlay**.  
-It allows you to record your screen, capture audio, and take instant screenshots with hotkeys — without the bloat of large recording software.  
+![SHADOW Recorder](docs/screenshot.png)
 
+## Why
 
-## ✨ Features
+Ordinary recorders make you decide *before* the moment. By the time you press
+record, the thing already happened. SHADOW keeps a rolling buffer in memory and
+writes it to disk only when you ask, so you always get the part you wanted.
 
-- 🖥️ **Screen Recording** (with optional system & microphone audio)  
-- 🎙️ **Audio Capture** using `sounddevice` + `soundfile`  
-- ⌨️ **Global Hotkeys** for start/stop recording & screenshots  
-- 📸 **Screenshot Support** with customizable save paths  
-- ⚡ **Lightweight & Fast** (uses `mss` + `opencv-python` for efficient capture)  
-- 🖼️ **GUI Mode** (PyQt5 interface) and **Headless Mode** (CLI)  
-- 📂 **Customizable Output Folders** for recordings & screenshots  
-- 🛠️ Works entirely offline, no external services required  
+## Features
 
+| Control | What it does |
+| --- | --- |
+| **REC** | Start a normal full recording |
+| **REPLAY** | Save the last N seconds from the rolling buffer |
+| **SHOT** | Instant PNG screenshot |
 
+Plus:
 
-## 📂 Project Structure
-- Project/
-- │── assets/ # Icons, logos, UI images
-- │── recorder/ # Core screen/audio recorder
-- │── ui/ # PyQt5 GUI implementation
-- │── main.py # Entry point
-- │── run_gui.py # Run with GUI
-- │── headless_runner.py # Run without GUI
-- │── requirements.txt # Dependencies
-- │── README.md # Project documentation
+- **Live preview** of the capture target with a frame counter
+- **System stats** — CPU and RAM, so you know when recording is the bottleneck
+- **Audio capture** through `sounddevice`, muxed with video by `ffmpeg`
+- **Configurable buffer** length, resolution and frame rate
+- **Tray / background operation** — runs quiet until you need it
 
+## Tech Stack
 
+| Layer | Choice |
+| --- | --- |
+| UI | PyQt5 |
+| Capture | `mss` (fast screen grab), `opencv-python` |
+| Audio | `sounddevice`, `soundfile` |
+| Encoding | `ffmpeg` |
+| Hotkeys | `keyboard` |
+| System stats | `psutil` |
 
-## 🚀 Installation
+## Getting Started
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/Issac-Moses/Shadow-play.git
-   cd Shadow-play
-2. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-3. **(Optional) Install FFmpeg**
-   -Some features require [ffmpeg](https://ffmpeg.org/download.html). Download it from FFmpeg.org
- and add it to your system PATH.
+```bash
+git clone https://github.com/Issac-Moses/shadowplay.git
+cd shadowplay
 
+python -m venv venv
+venv\Scripts\activate      # Windows
+source venv/bin/activate    # macOS / Linux
 
-## ▶️ Usage
-- Run with GUI
-  ```bash
-  python run_gui.py
-- Run in headless mode
-  ```bash
-  python headless_runner.py
+pip install -r requirements.txt
+python run_gui.py
+```
 
-## Hotkeys (default)
-- Ctrl + Shift + R → Start/Stop Recording
-- Ctrl + Shift + S → Take Screenshot
-- Ctrl + Shift + Q → Quit
--- (Soon configurable from settings ⚙️)
+### Requirements
 
-## 📦 Build into EXE
-- You can bundle the project into a standalone .exe using PyInstaller:
-  ```bash
-  pyinstaller --noconsole --onefile --icon=assets/logo.ico run_gui.py
-- The output .exe will be located in the dist/ folder.
+**ffmpeg must be on your PATH** — it does the final mux and encode.
 
-## 📸 Screenshots
+```bash
+winget install Gyan.FFmpeg        # Windows
+brew install ffmpeg               # macOS
+sudo apt install ffmpeg           # Debian / Ubuntu
+```
 
+### Headless mode
 
-## 🛣️ Roadmap
-- Settings page for hotkey customization
-- Add webcam overlay (PiP mode)
-- Export directly to MP4 with FFmpeg
-- Cross-platform support (Linux, Mac)
+`headless_runner.py` runs the recorder without the UI — useful for scripted or
+long unattended captures:
 
-## 🤝 Contributing
-- Contributions are welcome!
-1. Fork the repo
-2. Create a new branch (feature/my-feature)
-3. Commit your changes
-4. Push and open a PR 🚀
+```bash
+python headless_runner.py
+```
 
-## ⚖️ License
-- This project is licensed under the MIT License.
-- You’re free to use, modify, and distribute it as long as proper credit is given.
+## Project Structure
 
-## 💡 Credits
-- [OpenCV](https://opencv.org/) for frame processing
-- [mss](https://github.com/BoboTiG/python-mss) for fast screen capture
-- [PyQt5](https://www.riverbankcomputing.com/software/pyqt/) for GUI
-- [sounddevice](https://python-sounddevice.readthedocs.io/) for audio recording
+```
+shadowplay/
+├── run_gui.py              # Entry point for the desktop app
+├── headless_runner.py      # No-UI runner
+├── main.py
+├── recorder/
+│   ├── recorder.py         # Capture loop and state machine
+│   ├── replay_buffer.py    # The rolling buffer that makes REPLAY work
+│   ├── capture.py          # mss screen grabbing
+│   ├── audio.py            # Microphone capture
+│   ├── ffmpeg_merge.py     # Video + audio muxing
+│   ├── screenshot.py       # SHOT
+│   └── config.py           # Settings model
+├── ui/
+│   ├── main_window.py      # Window shell and controls
+│   └── components/         # Preview panel, status bar
+└── docs/                   # Screenshot
+```
 
-## ⭐ Support
-- If you like this project, consider giving it a ⭐ on GitHub — it helps a lot!
----
+## How the replay buffer works
+
+Frames are captured continuously and appended to a deque bounded by duration rather
+than count — so the buffer holds a constant *time* window regardless of frame rate.
+When REPLAY is pressed the deque is drained to a temporary segment and handed to
+ffmpeg, which muxes it with the matching audio slice.
+
+## Notes
+
+- Capture is CPU-bound; on a busy machine lower the frame rate in the config rather
+  than the resolution — resolution hits quality harder per frame.
+- The preview panel mirrors the live desktop. That is expected: it is showing you
+  exactly what is being buffered.
+
+## License
+
+MIT © Issac Moses D
