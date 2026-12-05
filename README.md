@@ -4,7 +4,10 @@ A desktop capture tool with an **instant replay buffer**: it is always recording
 when something worth keeping happens you hit one button and the last N seconds are
 saved — no restart, no lost moment.
 
-![SHADOW Recorder](docs/screenshot.png)
+![SHADOW Recorder controls](docs/controls.png)
+
+*The three controls, live stats, and the rolling timer. The window also shows a live
+preview of the capture target — omitted here deliberately.*
 
 ## Why
 
